@@ -26,5 +26,12 @@ O projeto nasceu da necessidade real de diagnosticar reinícios inesperados e bi
 - **ADR-005 — Sem Drivers de Kernel de Terceiros (Anti-Falso-Positivo):** Telemetria de hardware usa WMI/CIM, Performance Counters e `smartctl` oficial, evitando embutir `WinRing0.sys` para não disparar alertas de antivírus/EDR.
 
 ## 4. Estado Atual
-- **Em construção:** Versão `1.0.0` (Core, Runner pré-boot, WPF App, testes xUnit, instalador Inno Setup, CI GitHub Actions, integração no portal `SoftwaresSmellsLikeTech` e backup privado no Google Drive).
-- **Limites conhecidos a declarar com transparência:** Agendamento de reinício real na máquina de desenvolvimento não é disparado durante a suíte automatizada (validado via abstrações injetáveis + modo dry-run/online); homologação física completa de cada ciclo de reinício/BSOD real e de todas as placas de vídeo Vulkan permanece dependente da bancada/PC do usuário.
+- **Publicada a versão `v1.0.0` (30/12/2026):**
+  - **Repositório público:** `https://github.com/mikerock12/slt-full-test` (PR #1 merge `2a69740`, CI `52787200908` PASS, Release `v1.0.0` `52787644307` PASS).
+  - **Release oficial `v1.0.0`:**
+    - `SLT-Full-Test-Setup-1.0.0.exe` — 91.647.097 B · SHA-256 `a3037464d62e2ec00fd9859519a7957ada079e413a30f3743f47d587cc72d794`
+    - `SLT-Full-Test-Portable-1.0.0-win-x64.zip` — 93.069.894 B · SHA-256 `b34000db621186f5c939acea7da24cd47ba3cdcb3391746b7ce6db7fc49997e4`
+    - `SHA256SUMS.txt` — 203 B · SHA-256 `4173cf84a441b871acd2939db41d9ce0feac515449f6dcbd63d1bd5c6876a4af`
+  - **Portal de apps:** PR #206 (`62a27dd`), `npm run verify` 85/85 testes, Worker `b885262a-2f43-42ce-b27e-3211fc3b81fe`, produção conferida via HTTPS em `https://softwares.smellsliketech.com.br/apps/slt-full-test/` (API `200`, download `302`, área privada `401`).
+  - **Backup privado no Google Drive:** 9 arquivos (308.617.364 B) verificados por releitura SHA-256, extração ZIP e `git clone` + `git fsck --full` dos dois bundles (recibo privado mantido exclusivamente em `.work/`).
+- **Limites conhecidos declarados com transparência:** Agendamento de reinício real na máquina de desenvolvimento não foi disparado durante a suíte automatizada (validado via abstrações injetáveis + smoke real do `SltFullTest.Runner.exe` com `--no-reboot`); homologação física completa de ciclos reais de reinício/BSOD e de GPUs Vulkan variadas permanece dependente do hardware de cada máquina.
