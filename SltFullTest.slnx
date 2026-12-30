@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SltFullTest.App/SltFullTest.App.csproj" />
+    <Project Path="src/SltFullTest.Core/SltFullTest.Core.csproj" />
+    <Project Path="src/SltFullTest.Runner/SltFullTest.Runner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SltFullTest.Tests/SltFullTest.Tests.csproj" />
+  </Folder>
+</Solution>
