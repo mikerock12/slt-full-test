@@ -1,0 +1,29 @@
+# Local private diagnostic notes & receipts
+DIAGNOSTICO_REINICIOS_PC.md
+.work/
+artifacts/
+dist/
+runtime/
+*.user
+*.suo
+*.log
+
+# .NET build artifacts
+bin/
+obj/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+.vs/
+packages/
+
+# Python / temp
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
