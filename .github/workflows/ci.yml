@@ -1,0 +1,58 @@
+name: Build, Test and Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore SltFullTest.slnx
+
+      - name: Build (Release)
+        run: dotnet build SltFullTest.slnx -c Release --no-restore
+
+      - name: Run automated tests (xUnit)
+        run: dotnet test SltFullTest.slnx -c Release --no-build --verbosity normal
+
+      - name: Build Installer and Portable ZIP
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = if ($tag -match '^v(\d+\.\d+\.\d+)$') { $Matches[1] } else { "1.0.0" }
+          .\scripts\build_release.ps1 -Configuration Release -Version $ver
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: slt-full-test-win-x64
+          path: |
+            dist/SLT-Full-Test-Setup-*.exe
+            dist/SLT-Full-Test-Portable-*-win-x64.zip
+            dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/SLT-Full-Test-Setup-*.exe
+            dist/SLT-Full-Test-Portable-*-win-x64.zip
+            dist/SHA256SUMS.txt

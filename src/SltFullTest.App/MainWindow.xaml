@@ -1,0 +1,433 @@
+<Window x:Class="SltFullTest.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SLT Full Test — Diagnóstico Pré-Boot &amp; Antivírus"
+        Width="1260" Height="830" MinWidth="1020" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeep}" Foreground="{StaticResource TextPrimary}"
+        Icon="Assets/app.ico">
+
+    <Grid x:Name="RootCanvas" Background="{StaticResource BgDeep}" Margin="0">
+        <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Image Grid.Column="0" Source="Assets/app-icon.png" Width="48" Height="48" Margin="0,0,14,0"/>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="SLT Full Test" FontSize="22" FontWeight="Bold"/>
+                        <Border Background="#2A1D14" BorderBrush="{StaticResource AccentOrange}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="VersionPillText" Text="v1.0.0" Foreground="{StaticResource AccentOrange}" FontSize="11.5" FontWeight="Bold"/>
+                        </Border>
+                        <Border x:Name="AdminBadge" Background="#162920" BorderBrush="{StaticResource OkGreen}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="AdminBadgeText" Text="Administrador" Foreground="{StaticResource OkGreen}" FontSize="11.5" FontWeight="SemiBold"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Diagnóstico completo pré-boot (RAM, CPU, GPU, Armazenamento, Windows e Antivírus) com logs anti-queda" Foreground="{StaticResource TextSecondary}" FontSize="12.5" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="HeaderUpdateAvBtn" Content="Atualizar Antivírus" Style="{StaticResource SecondaryButton}" Click="UpdateAntivirus_Click" Margin="0,0,8,0"/>
+                    <Button Content="Sobre" Style="{StaticResource SecondaryButton}" Click="About_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- BARRA DE STATUS / PROGRESSO AO VIVO -->
+        <Border x:Name="LiveStatusBar" Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="14,10" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                    <TextBlock x:Name="LiveStatusText" Text="Preparando..." FontWeight="SemiBold" FontSize="13"/>
+                    <ProgressBar x:Name="LiveProgressBar" Height="8" Margin="0,6,0,0" Minimum="0" Maximum="100" Foreground="{StaticResource AccentOrange}" Background="{StaticResource BgSurface}"/>
+                </StackPanel>
+                <Button x:Name="CancelRunBtn" Grid.Column="1" Content="Interromper" Style="{StaticResource DangerButton}" Click="CancelRun_Click" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- ABAS PRINCIPAIS -->
+        <TabControl x:Name="MainTabs" Grid.Row="2">
+
+            <!-- ABA 1: PLANEJAR & AGENDAR PRÉ-BOOT -->
+            <TabItem Header="1. Diagnóstico Pré-Boot">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,6,0">
+                    <StackPanel>
+                        <!-- Resumo de Hardware Detectado -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                    <TextBlock Text="HARDWARE DETECTADO NESTA MÁQUINA" Foreground="{StaticResource AccentOrange}" FontSize="11.5" FontWeight="Bold" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="HwCpuText" Text="CPU: carregando..." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock x:Name="HwRamText" Text="RAM: carregando..." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,2"/>
+                                    <TextBlock x:Name="HwBoardText" Text="Placa-mãe / BIOS: carregando..." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,2"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="VÍDEO E ARMAZENAMENTO" Foreground="{StaticResource AccentOrange}" FontSize="11.5" FontWeight="Bold" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="HwGpuText" Text="GPU: carregando..." TextWrapping="Wrap" Margin="0,2"/>
+                                    <TextBlock x:Name="HwDisksText" Text="Discos: carregando..." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,2"/>
+                                    <TextBlock x:Name="AvUpdateStatusSummary" Text="Antivírus: pronto para atualizar antes do reinício" TextWrapping="Wrap" Foreground="{StaticResource InfoCyan}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Perfis rápidos -->
+                        <WrapPanel Margin="0,0,0,12">
+                            <TextBlock Text="Perfis rápidos:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,0,10,6" FontWeight="SemiBold"/>
+                            <Button Content="Bateria Completa (Todos os 6)" Style="{StaticResource SecondaryButton}" Click="PresetFull_Click" Margin="0,0,8,6"/>
+                            <Button Content="Foco Memória RAM &amp; Quedas/BSOD" Style="{StaticResource SecondaryButton}" Click="PresetRamStability_Click" Margin="0,0,8,6"/>
+                            <Button Content="Sistema Windows &amp; Antivírus" Style="{StaticResource SecondaryButton}" Click="PresetSecurity_Click" Margin="0,0,8,6"/>
+                        </WrapPanel>
+
+                        <!-- Grade dos 6 Testes -->
+                        <UniformGrid Columns="3" Margin="0,0,0,12">
+                            <!-- 1. RAM -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,8,8" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkRam" Content="Teste de Memória RAM Completo" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="Multi-padrão (March, Xadrez, Walking 1s/0s, Random XOR, Bit-Fade) com detecção exata de bit-flip e máscara XOR." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal" Margin="24,0,0,6">
+                                        <TextBlock Text="Passadas:" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12.5"/>
+                                        <TextBox x:Name="TxtRamPasses" Text="3" Width="48" Margin="0,0,14,0"/>
+                                        <TextBlock Text="Alvo MB (0=auto):" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12.5"/>
+                                        <TextBox x:Name="TxtRamMb" Text="0" Width="68"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkWinMemDiag" Margin="24,2,0,0" FontSize="11.5">
+                                        <TextBlock Text="Enfileirar também Diagnóstico de Memória nativo ({memdiag})" TextWrapping="Wrap" FontSize="11.5"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 2. CPU -->
+                            <Border Style="{StaticResource CardBorder}" Margin="4,0,4,8" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkCpu" Content="Teste de Processador (CPU)" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="Estresse multicore determinístico (FP64, INT64, SIMD, SHA-256) validando cada núcleo contra erros silenciosos + 7-Zip LZMA." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal" Margin="24,0,0,0">
+                                        <TextBlock Text="Duração (segundos):" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12.5"/>
+                                        <TextBox x:Name="TxtCpuSec" Text="60" Width="64"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3. GPU -->
+                            <Border Style="{StaticResource CardBorder}" Margin="8,0,0,8" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkGpu" Content="Teste de Placa de Vídeo (GPU / VRAM)" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="Executa memtest_vulkan (open-source MIT) para detecção de bit-flips em VRAM + verificação de driver e framebuffer." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal" Margin="24,0,0,0">
+                                        <TextBlock Text="Duração (segundos):" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12.5"/>
+                                        <TextBox x:Name="TxtGpuSec" Text="45" Width="64"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 4. Storage -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkStorage" Content="Teste de Armazenamento (SSD / HDD)" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="Saúde S.M.A.R.T. via smartctl + Windows Storage CIM + verificação não destrutiva de I/O com integridade SHA-256." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <CheckBox x:Name="ChkBootChkdsk" Margin="24,2,0,0">
+                                        <TextBlock Text="Agendar CHKDSK /f no boot nativo (BootExecute)" TextWrapping="Wrap" FontSize="11.5"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 5. System Integrity -->
+                            <Border Style="{StaticResource CardBorder}" Margin="4,0,4,0" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkSystem" Content="Integridade e Correção do Windows" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="DISM (/CheckHealth e /RestoreHealth), SFC (/scannow) e CHKDSK /scan com relatório completo de erros encontrados." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <CheckBox x:Name="ChkRepairSystem" IsChecked="True" Margin="24,2,0,0">
+                                        <TextBlock Text="Corrigir automaticamente arquivos corrompidos (DISM + SFC)" TextWrapping="Wrap" FontSize="11.5"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 6. Antivirus -->
+                            <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="13">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkAntivirus" Content="Verificação Completa de Vírus (Offline/Pré-Boot)" IsChecked="True" FontWeight="Bold"/>
+                                    <TextBlock Text="ClamAV (Cisco Talos) + Heurística Estática + respeito à lista de permissões indefinidas, com Quarentena, Exclusão ou Permissão." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="24,4,0,8"/>
+                                    <CheckBox x:Name="ChkUpdateAvBeforeReboot" IsChecked="True" Margin="24,2,0,4">
+                                        <TextBlock Text="Atualizar definições do antivírus antes do reinício (recomendado)" TextWrapping="Wrap" FontSize="11.5" Foreground="{StaticResource InfoCyan}"/>
+                                    </CheckBox>
+                                    <CheckBox x:Name="ChkAutoQuarantine" IsChecked="False" Margin="24,0,0,0">
+                                        <TextBlock Text="Isolar ameaças automaticamente na quarentena durante o pré-boot" TextWrapping="Wrap" FontSize="11.5"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Modo Pré-Boot e Botões de Ação -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="MODO DE EXECUÇÃO PRÉ-WINDOWS &amp; SEGURANÇA ANTI BOOT-LOOP" Foreground="{StaticResource AccentOrange}" FontSize="11.5" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CmbPreBootMode" Grid.Column="0" SelectedIndex="0" Margin="0,0,14,0">
+                                        <ComboBoxItem Content="Pré-Logon Automático (SYSTEM ONSTART — antes do Windows abrir, máxima RAM livre)"/>
+                                        <ComboBoxItem Content="Pré-Desktop Visível (Runner interativo na abertura antes da área de trabalho)"/>
+                                        <ComboBoxItem Content="Diagnóstico de Memória Nativo do Windows (bcdedit /bootsequence {memdiag})"/>
+                                        <ComboBoxItem Content="Ambiente de Recuperação Offline WinRE (reagentc /boottore one-shot)"/>
+                                    </ComboBox>
+                                    <CheckBox x:Name="ChkAutoRebootAfter" Grid.Column="1" Content="Reiniciar automaticamente ao concluir" IsChecked="True" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="Proteção garantida: o executor desarma o gatilho de pré-boot antes de iniciar qualquer teste e grava checkpoints com flush em disco (WriteThrough). Se o PC desligar ou der Tela Azul no meio, o Windows inicia normalmente e o SLT Full Test abre sozinho explicando a causa."
+                                           TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,14"/>
+                                <WrapPanel>
+                                    <Button x:Name="BtnScheduleAndReboot" Content="Agendar no Reinício e Reiniciar Agora" Style="{StaticResource PrimaryButton}" Click="ScheduleAndReboot_Click" Margin="0,0,10,6"/>
+                                    <Button x:Name="BtnScheduleOnly" Content="Agendar para o Próximo Reinício" Style="{StaticResource SecondaryButton}" Click="ScheduleOnly_Click" Margin="0,0,10,6"/>
+                                    <Button x:Name="BtnRunOnlineNow" Content="Executar Bateria Agora (Online)" Style="{StaticResource SecondaryButton}" Click="RunOnlineNow_Click" Margin="0,0,10,6"/>
+                                    <Button x:Name="BtnCancelSchedule" Content="Cancelar Agendamento" Style="{StaticResource DangerButton}" Click="CancelSchedule_Click" Margin="0,0,0,6"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ABA 2: RESULTADOS & DIAGNÓSTICO PÓS-REINÍCIO -->
+            <TabItem Header="2. Resultados &amp; Diagnóstico">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Barra de seleção de sessão -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="Sessão:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="CmbSessions" Width="360" SelectionChanged="CmbSessions_SelectionChanged" Margin="0,0,10,0"/>
+                        <Button Content="Atualizar / Reanalisar" Style="{StaticResource SecondaryButton}" Click="RefreshResults_Click" Margin="0,0,8,0"/>
+                        <Button Content="Exportar Relatório (.md)" Style="{StaticResource SecondaryButton}" Click="ExportReport_Click" Margin="0,0,8,0"/>
+                        <Button Content="Abrir Pasta de Logs" Style="{StaticResource SecondaryButton}" Click="OpenLogsFolder_Click"/>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                        <StackPanel>
+                            <!-- Banner de Queda / BSOD (visível quando houve interrupção abrupta) -->
+                            <Border x:Name="CrashAlertBanner" Background="#2B1218" BorderBrush="{StaticResource DangerRed}" BorderThickness="1.5" CornerRadius="12" Padding="18" Margin="0,0,0,14" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="CrashTitleText" Text="FALHA CRÍTICA DETECTADA NO MEIO DO TESTE" Foreground="#FCA5A5" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock x:Name="CrashCauseText" TextWrapping="Wrap" Margin="0,8,0,8" FontSize="13.5" LineHeight="20"/>
+                                    <TextBlock x:Name="CrashStageText" Foreground="{StaticResource WarnYellow}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="PASSOS RECOMENDADOS A SEGUIR:" Foreground="#FCA5A5" FontSize="12" FontWeight="Bold" Margin="0,4,0,4"/>
+                                    <TextBlock x:Name="CrashStepsText" TextWrapping="Wrap" FontSize="13" LineHeight="20" Margin="8,0,0,8"/>
+                                    <TextBlock x:Name="CrashEvidencesText" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Cabeçalho do Resumo da Sessão -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock x:Name="SessionSummaryHeader" Text="Nenhuma sessão executada ainda." FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock x:Name="SessionSummaryMeta" Text="Agende uma bateria pré-boot ou execute um diagnóstico online na aba 1." Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Lista de resultados por teste -->
+                            <ItemsControl x:Name="ResultsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="Bold"/>
+                                                    <Border Background="{Binding BadgeBackground}" CornerRadius="6" Padding="10,3" Margin="12,0,0,0" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                                        <TextBlock Text="{Binding OutcomeLabel}" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12"/>
+                                                    </Border>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding EngineUsed}" Foreground="{StaticResource InfoCyan}" FontSize="12" Margin="0,3,0,6"/>
+                                                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="13.5" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="12" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding RecommendationsText}" TextWrapping="Wrap" Foreground="{StaticResource WarnYellow}" FontSize="12.5"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ABA 3: ANTIVÍRUS, QUARENTENA & PERMISSÕES -->
+            <TabItem Header="3. Antivírus &amp; Quarentena">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Central de Antivírus, Quarentena e Permissões" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock x:Name="AvTabStatusText" Text="Atualize as definições antes de reiniciar para máxima detecção." Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Atualizar Definições Agora" Style="{StaticResource PrimaryButton}" Click="UpdateAntivirus_Click" Margin="0,0,8,0"/>
+                                    <Button Content="Verificar Pasta Agora" Style="{StaticResource SecondaryButton}" Click="ScanCustomFolder_Click"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Ameaças detectadas na última sessão -->
+                        <TextBlock Text="AMEAÇAS DETECTADAS NA SESSÃO ATUAL" Foreground="{StaticResource AccentOrange}" FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="NoThreatsText" Text="Nenhuma ameaça pendente encontrada na sessão atual." Foreground="{StaticResource TextSecondary}" Margin="0,0,0,14"/>
+                        <ItemsControl x:Name="ThreatsList" Margin="0,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding ThreatName}" FontWeight="Bold" Foreground="#FCA5A5" FontSize="14"/>
+                                                <TextBlock Text="{Binding FilePath}" Foreground="{StaticResource TextPrimary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2"/>
+                                                <TextBlock Text="{Binding MetaLine}" Foreground="{StaticResource TextSecondary}" FontSize="11.5"/>
+                                            </StackPanel>
+                                            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <Button Content="Quarentena" Style="{StaticResource PrimaryButton}" Tag="{Binding Id}" Click="ThreatQuarantine_Click" Margin="0,0,6,4" Padding="10,6"/>
+                                                <Button Content="Excluir" Style="{StaticResource DangerButton}" Tag="{Binding Id}" Click="ThreatDelete_Click" Margin="0,0,6,4" Padding="10,6"/>
+                                                <Button Content="Permitir Indefinidamente" Style="{StaticResource SecondaryButton}" Tag="{Binding Id}" Click="ThreatAllow_Click" Margin="0,0,0,4" Padding="10,6"/>
+                                            </WrapPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Cofre de Quarentena -->
+                        <TextBlock Text="COFRE DE QUARENTENA (.sltq — ISOLADOS E NÃO EXECUTÁVEIS)" Foreground="{StaticResource AccentOrange}" FontSize="12" FontWeight="Bold" Margin="0,4,0,8"/>
+                        <TextBlock x:Name="NoQuarantineText" Text="Cofre de quarentena vazio." Foreground="{StaticResource TextSecondary}" Margin="0,0,0,14"/>
+                        <ItemsControl x:Name="QuarantineList" Margin="0,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding ThreatName}" FontWeight="Bold" FontSize="13.5"/>
+                                                <TextBlock Text="{Binding OriginalPath}" Foreground="{StaticResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,2"/>
+                                                <TextBlock Text="{Binding StatusNote}" Foreground="{StaticResource InfoCyan}" FontSize="11.5"/>
+                                            </StackPanel>
+                                            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <Button Content="Restaurar" Style="{StaticResource SecondaryButton}" Tag="{Binding QuarantineId}" Click="QuarantineRestore_Click" Margin="0,0,6,4" Padding="10,6"/>
+                                                <Button Content="Permitir Indefinidamente" Style="{StaticResource SecondaryButton}" Tag="{Binding QuarantineId}" Click="QuarantineAllow_Click" Margin="0,0,6,4" Padding="10,6"/>
+                                                <Button Content="Excluir" Style="{StaticResource DangerButton}" Tag="{Binding QuarantineId}" Click="QuarantineDelete_Click" Margin="0,0,0,4" Padding="10,6"/>
+                                            </WrapPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Permitidos indefinidamente -->
+                        <TextBlock Text="PERMITIDOS INDEFINIDAMENTE NESTE DISPOSITIVO (ALLOWLIST SHA-256)" Foreground="{StaticResource AccentOrange}" FontSize="12" FontWeight="Bold" Margin="0,4,0,8"/>
+                        <TextBlock x:Name="NoAllowlistText" Text="Nenhum item na lista de permissões indefinidas." Foreground="{StaticResource TextSecondary}" Margin="0,0,0,14"/>
+                        <ItemsControl x:Name="AllowlistView">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding FilePath}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Reason}" Foreground="{StaticResource OkGreen}" FontSize="12" Margin="0,2"/>
+                                                <TextBlock Text="{Binding Sha256}" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" FontSize="11"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Revogar Permissão" Style="{StaticResource DangerButton}" Tag="{Binding Id}" Click="RevokeAllow_Click" VerticalAlignment="Center" Padding="10,6"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ABA 4: MOTORES OPEN-SOURCE & CRÉDITOS -->
+            <TabItem Header="4. Motores Open-Source &amp; Créditos">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,6,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Projetos Oficiais e Open-Source Integrados" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="Todos os motores abaixo são projetos oficiais e de código aberto (GitHub / Hugging Face) com créditos e licenças preservados. O SLT Full Test já funciona de imediato com motores nativos integrados e permite baixar os binários oficiais diretamente das releases oficiais do GitHub com verificação SHA-256."
+                                           TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl x:Name="EnginesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="Bold"/>
+                                                    <Border Background="{StaticResource BgSurface}" CornerRadius="5" Padding="7,2" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource AccentOrange}" FontWeight="SemiBold"/>
+                                                    </Border>
+                                                    <Border Background="{StaticResource BgSurface}" CornerRadius="5" Padding="7,2" Margin="6,0,0,0">
+                                                        <TextBlock Text="{Binding License}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" FontSize="12.5" Margin="0,5,0,4"/>
+                                                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Repositório" Style="{StaticResource SecondaryButton}" Tag="{Binding RepositoryUrl}" Click="OpenRepo_Click" Margin="0,0,8,0" Padding="10,6"/>
+                                                <Button Content="Baixar Oficial" Style="{StaticResource PrimaryButton}" Tag="{Binding Id}" Click="DownloadEngine_Click" Visibility="{Binding DownloadButtonVisibility}" Padding="12,6"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- RODAPÉ -->
+        <DockPanel Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock x:Name="FooterStatusText" Text="Pronto." Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+            <TextBlock Text="Maicon Nunes · Smells Like Tech · softwares.smellsliketech.com.br" Foreground="{StaticResource TextSecondary}" FontSize="12" HorizontalAlignment="Right" DockPanel.Dock="Right"/>
+        </DockPanel>
+        </Grid>
+    </Grid>
+</Window>
